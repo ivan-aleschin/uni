@@ -10,7 +10,7 @@
 | [`compilers`](./compilers)                             | Теория алгоритмических языков и компиляторов (ТАЯК)           |
 | [`databases`](./databases)                             | Базы данных                                                   |
 | [`digital-circuits`](./digital-circuits)               | Основы цифровой схемотехники                                  |
-| [`electronics`](./electronics)                         | Электроника и электротехника                                  |
+| [`electronics`](./electronics)                         | Электроника и электротехника ([конспекты](./electronics/notes)) |
 | [`human-machine-interface`](./human-machine-interface) | Человеко-машинный интерфейс                                   |
 | [`information-security`](./information-security)       | Защита информации                                             |
 | [`information-theory`](./information-theory)           | Теория информации и кодирование                               |

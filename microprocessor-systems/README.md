@@ -4,6 +4,8 @@
 
 Официальные материалы: [репозиторий APS](https://github.com/MPSU/APS) → [Labs/](https://github.com/MPSU/APS/tree/master/Labs)
 
+Вопросы к экзамену, разбор всех 29 билетов и шпаргалка доступны в [папке `exam/`](./exam).
+
 ---
 
 ## Содержание
