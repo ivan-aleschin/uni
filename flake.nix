@@ -32,6 +32,7 @@
             ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
               gdb
               valgrind
+              chromium      # печать HTML-презентации по философии в PDF
             ] ++ [
               # --- C# ---
               dotnet-sdk
