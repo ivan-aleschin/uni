@@ -1,0 +1,12 @@
+add = lambda(x, y) -> x + y
+poly = lambda(a, b, c) -> a * b + c
+print "add(2, 3) = ", add(2, 3);
+print "poly(2, 3, 4) = ", poly(2, 3, 4);
+x = 100
+y = 200
+print "add(10, 20) = ", add(10, 20), ", глобальные x=", x, " y=", y;
+k = 5
+scale = lambda(a, b) -> (a + b) * k
+print "scale(2, 3) = ", scale(2, 3);
+print "вложенный вызов = ", poly(add(1, 2), add(3, 4), 10);
+print "анонимный вызов = ", (lambda(u, v) -> u * u + v * v)(3, 4);

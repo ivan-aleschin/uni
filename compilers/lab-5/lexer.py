@@ -23,6 +23,7 @@ class Tok(IntEnum):
     TO = 4
     IF = 5
     ELSE = 6
+    LAMBDA = 7
     # 10..19 — лексемы со значением
     IDENT = 10  # переменная
     NUMBER = 11
@@ -43,6 +44,7 @@ class Tok(IntEnum):
     NE = 32
     COMMA = 33
     SEMI = 34
+    ARROW = 35
 
 
 # Таблица ключевых слов (в методичке — struct commands table[])
@@ -53,12 +55,14 @@ KEYWORDS: dict[str, Tok] = {
     "to": Tok.TO,
     "if": Tok.IF,
     "else": Tok.ELSE,
+    "lambda": Tok.LAMBDA,
 }
 
 # Таблица разделителей. Двухсимвольные проверяются раньше односимвольных
 DELIMITERS: dict[str, Tok] = {
     "==": Tok.EQ,
     "!=": Tok.NE,
+    "->": Tok.ARROW,
     "+": Tok.PLUS,
     "-": Tok.MINUS,
     "*": Tok.MUL,

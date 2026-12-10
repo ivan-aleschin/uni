@@ -5,6 +5,7 @@
 до запуска и так же пропускаются невыполняемые ветки if и тело цикла при выходе из него.
 """
 
+from dataclasses import dataclass
 import re
 import sys
 from typing import TextIO
@@ -13,6 +14,14 @@ from lexer import INT_MAX, INT_MIN, CbasError, Tok, Token, kind
 
 RELOPS = {Tok.LT, Tok.GT, Tok.EQ, Tok.NE}
 INT_RE = re.compile(r"[+-]?[0-9]+")
+
+
+@dataclass
+class Lambda:
+    """Лямбда-выражение: список имён параметров и позиция начала выражения-тела."""
+
+    params: list[str]
+    body_pos: int  # позиция начала выражения-тела в списке лексем
 
 
 def describe(tok: Token) -> str:
@@ -30,6 +39,7 @@ class Interpreter:
         self.tokens = tokens
         self.pos = 0  # указатель на текущее место программы (номер лексемы)
         self.variables: dict[str, int] = {}  # таблица переменных «имя — значение»
+        self.lambdas: dict[str, Lambda] = {}  # таблица лямбда-выражений «имя — Lambda»
         self.stdin, self.stdout, self.stderr = stdin, stdout, stderr
         self.input_words: list[str] = []  # уже введённые, но ещё не прочитанные scan числа
 
@@ -118,14 +128,26 @@ class Interpreter:
         var = self.expect(Tok.IDENT, "имя переменной после scan")
         self.expect(Tok.SEMI, "';' после scan")
         if ex:
-            self.variables[str(var.value)] = self.read_int(var.line)
+            name = str(var.value)
+            self.variables[name] = self.read_int(var.line)
+            self.lambdas.pop(name, None)
 
     def process_assign(self, var: Token, ex: bool) -> None:
-        """<identifier> '=' <expression> [';']"""
+        """<identifier> '=' (<lambda> | <expression>) [';']"""
         self.expect(Tok.ASSIGN, f"'=' после имени {var.text}")
-        value = self.expression(ex)
-        if ex:
-            self.variables[str(var.value)] = value
+        name = str(var.value)
+        tok = self.get_token()
+        if tok.code == Tok.LAMBDA:
+            lam = self.parse_lambda()
+            if ex:
+                self.lambdas[name] = lam
+                self.variables.pop(name, None)
+        else:
+            self.putback()
+            value = self.expression(ex)
+            if ex:
+                self.variables[name] = value
+                self.lambdas.pop(name, None)
         if self.get_token().code != Tok.SEMI:  # ';' после присваивания необязательна
             self.putback()
 
@@ -140,6 +162,7 @@ class Interpreter:
         name = str(var.value)
         if ex:
             self.variables[name] = start
+            self.lambdas.pop(name, None)
             while self.variables[name] < target:  # выход, когда переменная >= границы
                 self.pos = body
                 self.block(True)
@@ -156,6 +179,82 @@ class Interpreter:
             self.block(ex and not cond)
         else:
             self.putback()
+
+    # ---------- лямбда-выражения ----------
+
+    def parse_lambda(self) -> Lambda:
+        """lambda '(' [<id> {',' <id>}] ')' '->' <expression> (слово lambda уже прочитано)."""
+        self.expect(Tok.LPAREN, "'(' после lambda")
+        params: list[str] = []
+        tok = self.get_token()
+        if tok.code != Tok.RPAREN:
+            self.putback()
+            while True:
+                p = self.expect(Tok.IDENT, "имя параметра лямбда-выражения")
+                pname = str(p.value)
+                if pname in params:
+                    raise CbasError(p.line, f"повторяющийся параметр '{pname}' в лямбда-выражении")
+                params.append(pname)
+                sep = self.get_token()
+                if sep.code == Tok.RPAREN:
+                    break
+                if sep.code != Tok.COMMA:
+                    raise CbasError(
+                        sep.line,
+                        f"в списке параметров lambda ожидалась ',' или ')', а встретилось {describe(sep)}",
+                    )
+        self.expect(Tok.ARROW, "'->' после списка параметров lambda")
+        body_pos = self.pos
+        self.expression(False)  # проверка синтаксиса тела и сдвиг указателя за выражение
+        return Lambda(params, body_pos)
+
+    def parse_args(self, ex: bool) -> list[int]:
+        """Разбирает аргументы вызова до ')' (открывающая '(' уже прочитана)."""
+        args: list[int] = []
+        tok = self.get_token()
+        if tok.code != Tok.RPAREN:
+            self.putback()
+            while True:
+                args.append(self.expression(ex))
+                sep = self.get_token()
+                if sep.code == Tok.RPAREN:
+                    break
+                if sep.code != Tok.COMMA:
+                    raise CbasError(
+                        sep.line,
+                        f"в списке аргументов ожидалась ',' или ')', а встретилось {describe(sep)}",
+                    )
+        return args
+
+    def eval_lambda(self, lam: Lambda, args: list[int], line: int) -> int:
+        """Выполняет лямбда-выражение, сохраняя и восстанавливая глобальные переменные."""
+        if len(args) != len(lam.params):
+            raise CbasError(
+                line,
+                f"лямбда-выражение ожидает {len(lam.params)} арг., а передано {len(args)}",
+                runtime=True,
+            )
+        saved_pos = self.pos
+        saved_vars: dict[str, int | None] = {}
+        saved_lams: dict[str, Lambda | None] = {}
+        for p, val in zip(lam.params, args):
+            saved_vars[p] = self.variables.get(p)
+            saved_lams[p] = self.lambdas.get(p)
+            self.variables[p] = val
+            self.lambdas.pop(p, None)
+        try:
+            self.pos = lam.body_pos
+            return self.expression(True)
+        finally:
+            self.pos = saved_pos
+            for p, old_v in saved_vars.items():
+                if old_v is None:
+                    self.variables.pop(p, None)
+                else:
+                    self.variables[p] = old_v
+            for p, old_l in saved_lams.items():
+                if old_l is not None:
+                    self.lambdas[p] = old_l
 
     # ---------- выражения: рекурсивный спуск ----------
 
@@ -210,17 +309,42 @@ class Interpreter:
                 return value
 
     def factor(self, ex: bool) -> int:
-        """Фактор => Переменная | Число | '(' Выражение ')'"""
+        """Фактор => ВызовЛямбды | Переменная | Число | '(' Выражение ')' | '(' Лямбда ')' '(' Аргументы ')'"""
         tok = self.get_token()
         match tok.code:
-            case Tok.NUMBER | Tok.IDENT if not ex:
-                return 0  # при разборе вхолостую значения не нужны, переполнения тоже не будет
             case Tok.NUMBER:
-                return int(tok.value or 0)
+                return int(tok.value or 0) if ex else 0  # при разборе вхолостую значения не нужны
             case Tok.IDENT:
+                name = str(tok.value)
+                nxt = self.get_token()
+                if nxt.code == Tok.LPAREN:
+                    args = self.parse_args(ex)
+                    if not ex:
+                        return 0
+                    lam = self.lambdas.get(name)
+                    if lam is None:
+                        raise CbasError(tok.line, f"'{name}' не является лямбда-выражением", runtime=True)
+                    return self.eval_lambda(lam, args, tok.line)
+                self.putback()
+                if not ex:
+                    return 0  # при разборе вхолостую значения не нужны, переполнения тоже не будет
+                if name in self.lambdas:
+                    raise CbasError(
+                        tok.line,
+                        f"'{name}' — лямбда-выражение, вызовите его с аргументами: {name}(...)",
+                        runtime=True,
+                    )
                 # переменная, которой ещё не было, заводится в таблице со значением 0
-                return self.variables.setdefault(str(tok.value), 0)
+                return self.variables.setdefault(name, 0)
             case Tok.LPAREN:
+                nxt = self.get_token()
+                if nxt.code == Tok.LAMBDA:
+                    lam = self.parse_lambda()
+                    self.expect(Tok.RPAREN, "')'")
+                    self.expect(Tok.LPAREN, "'(' для вызова лямбда-выражения")
+                    args = self.parse_args(ex)
+                    return self.eval_lambda(lam, args, tok.line) if ex else 0
+                self.putback()
                 value = self.expression(ex)
                 self.expect(Tok.RPAREN, "')'")
                 return value
