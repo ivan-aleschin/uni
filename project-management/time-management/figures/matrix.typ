@@ -3,7 +3,8 @@
 #let ink = rgb("#18364b")
 #let urgent = rgb("#983c1e")
 #let planned = rgb("#075e5c")
-#let muted = rgb("#40566a")
+#let delegate = rgb("#295993")
+#let reduce = rgb("#62437c")
 #set text(font: ("Liberation Sans", "Libertinus Serif"), size: 12pt, lang: "ru", hyphenate: false, fill: ink)
 #set par(leading: 3pt)
 #let axis(label, vertical: false) = grid.cell(
@@ -16,18 +17,13 @@
   #heading(number, title, color)
   #v(1pt)
   #grid(
-    columns: (auto, 1fr), column-gutter: 7pt, row-gutter: 6.5pt,
+    columns: (auto, 1fr), column-gutter: 7pt, row-gutter: 8pt,
     align: (right, left),
     ..tasks.map(t => (text(weight: "bold", fill: color, t.first()), t.last())).flatten(),
   )
 ]
-#let empty(number, title, bg) = grid.cell(align: left + horizon, fill: bg)[
-  #heading(number, title, muted)
-  #v(1pt)
-  В списке таких дел нет.
-]
 #grid(
-  columns: (29pt, 1fr, 1fr), rows: (28pt, auto, 76pt),
+  columns: (29pt, 1fr, 1fr), rows: (30pt, auto, auto),
   gutter: 2pt, inset: (x: 10pt, y: 10pt), align: top + left,
   [], axis[Срочно], axis[Несрочно],
   axis(vertical: true)[Важно],
@@ -48,6 +44,14 @@
     ("11", "Задачи при отказе от цели"),
   )),
   axis(vertical: true)[Неважно],
-  empty("III", "Делегировать", rgb("#e8eff6")),
-  empty("IV", "Сократить", rgb("#edf0f3")),
+  quadrant("III", "Делегировать", delegate, rgb("#e8eff9"), (
+    ("15", "Напоминание о тесте"),
+    ("16", "Опрос перед бронированием"),
+    ("17", "Упаковка общего подарка"),
+  )),
+  quadrant("IV", "Сократить", reduce, rgb("#f0eaf6"), (
+    ("18", "Другие варианты подарков"),
+    ("19", "Новогодний плейлист"),
+    ("20", "Обои для рабочего стола"),
+  )),
 )
