@@ -1,8 +1,8 @@
 # Сборка PDF отчёта: make → report.pdf
-# Шапка и оформление (A4, 12pt, поля 2 см) — в общем шаблоне ../../report.typst.
+# Шапка и оформление (A4, 12pt, поля 2 см) — в общем шаблоне ../report.typst.
 # pandoc превращает десятичную запятую в формулах в «0 \, 5» (с пробелом),
 # поэтому сначала получаем .typ и склеиваем такие числа обратно в "0,5".
-TEMPLATE := ../../report.typst
+TEMPLATE := ../report.typst
 
 report.pdf: report.md $(TEMPLATE)
 	pandoc $< -f markdown-auto_identifiers -s -t typst --template=$(TEMPLATE) --columns=1000 \
