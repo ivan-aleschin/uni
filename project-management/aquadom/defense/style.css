@@ -153,9 +153,9 @@ section.ac-quality {background:#0a2142;color:white}
 .rk-item div {font-size:26px}
 .rk-score {display:flex;align-items:center;justify-content:space-between;margin-top:20px;background:#eaf3ff;padding:20px 24px;font-size:25px}
 .rk-score strong {color:#124adb;font-size:33px}
-.rk-fish {width:1296px;height:520px;overflow:hidden;margin-top:24px}
-.rk-fish img {display:block;width:1296px;max-width:none;height:auto;margin-top:-95px}
-.rk-fish + .mx-note {margin-top:14px}
+.rk-fish {width:1296px;height:512px;overflow:hidden;margin-top:14px}
+.rk-fish img {display:block;width:1296px;max-width:none;height:auto;margin-top:-93px}
+.rk-fish + .mx-note {margin-top:10px;padding:16px 20px;text-align:center;background:#eaf3ff;color:#0a2142;font-size:26px;border-radius:10px}
 .st-list {display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:70px;font-size:29px}
 .st-list svg {display:block;width:130px;height:110px;fill:none;stroke:#124adb;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:42px}
 .st-list .st-accent {stroke:#00847c}

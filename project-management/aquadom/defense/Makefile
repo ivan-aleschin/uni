@@ -1,10 +1,20 @@
 CHROMIUM ?= chromium
 TYPST ?= typst
 
+CHART := ../04-Рисунок-Диаграмма-Ишикавы-АкваДом.png
+
 .PHONY: all
 all: slides.pdf speech.pdf
 
-slides.pdf: slides.html style.css bottle.svg $(wildcard ../*-Рисунок-*-АкваДом.png) Makefile
+$(CHART): ishikawa.typ
+	$(TYPST) compile --ppi 180 "$<" "$@"
+	oxipng -o 2 --strip safe "$@"
+
+.PHONY: chart
+chart: $(CHART)
+	python3 embed_chart.py
+
+slides.pdf: slides.html style.css bottle.svg $(CHART) $(wildcard ../0[23]-Рисунок-*-АкваДом.png) Makefile
 	@profile=$$(mktemp -d) && \
 	trap 'rm -rf -- "$$profile"' EXIT && \
 	$(CHROMIUM) --headless --disable-gpu --no-first-run \
