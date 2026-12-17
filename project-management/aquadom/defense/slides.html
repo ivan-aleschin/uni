@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>АкваДом — вода в один клик · ПИН-41</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<template id="art">
+  <div class="wave"></div>
+  <svg class="bubbles" width="730" height="810" fill="none" stroke="#fff" stroke-width="2">
+    <g opacity=".55"><circle cx="152" cy="210" r="37"/><circle cx="215" cy="140" r="15"/><circle cx="635" cy="573" r="53"/><circle cx="692" cy="476" r="22"/><circle cx="558" cy="673" r="13"/></g>
+    <path d="M130 208a24 24 0 0 1 19-21M601 570a37 37 0 0 1 28-33" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <img class="jug" src="bottle.svg" alt="Бутыль воды «АкваДом»">
+</template>
+
+<section class="blue cover" data-label="Основы управления проектами    ·    ПИН-41">
+  <h1>АкваДом<small>вода в один клик</small></h1>
+  <p>Приложение для заказа воды<br>на iOS и Android</p>
+  <div class="byline">
+    <strong>Команда ПИН-41</strong>
+    Алешин И. К. &nbsp;·&nbsp; Василенко И. &nbsp;·&nbsp; Лисенчук А. &nbsp;·&nbsp; Снегирёв А. П.
+    <div style="margin-top:19px">Научный руководитель — Седова О. В.</div>
+  </div>
+</section>
+
+<section data-label="Кейс 1   /   Задача заказчика">
+  <div class="phonebg"></div>
+  <h2>Заказ без звонка<br>оператору</h2>
+  <p class="story">Сейчас оператор оформляет заказ вручную. Клиенту приходится согласовывать время доставки, а применить баллы самому нельзя.</p>
+  <div class="steps">
+    <div><b>01</b>Выбрать воду, адрес и время доставки</div>
+    <div><b>02</b>Списать баллы и оплатить остаток</div>
+    <div><b>03</b>Получать уведомления о доставке</div>
+  </div>
+  <div class="phone">
+    <em>АкваДом</em>
+    <img src="bottle.svg" alt="">
+    <b>Питьевая вода</b>
+    <p>Доставка <i>Сегодня</i></p>
+    <p>Интервал <i>18:00–20:00</i></p>
+    <p>Списать баллы <i>Да</i></p>
+    <strong>К оплате</strong>
+  </div>
+</section>
+
+<section class="goal" data-label="Кейс 1   /   Цель проекта">
+  <h2>Перевести заказы «АкваДома»<br>в <span>собственное приложение</span></h2>
+  <div class="targets">
+    <div><b>10 млн ₽</b>Лимит расходов с учётом<br>резерва 520 тыс. ₽</div>
+    <div><b>15.01.2027</b>Крайний срок публикации<br>и обучения операторов</div>
+    <div><b>31.03.2027</b>Передача заказчику<br>и закрытие проекта</div>
+  </div>
+  <aside>iOS — App Store &nbsp; • &nbsp;  Android — Google Play и RuStore &nbsp; • &nbsp;  Приём заказов с 16 января</aside>
+</section>
+<section data-label="Кейс 2  /  Иерархическая структура работ (ИСР)">
+  <h2>6 пакетов работ и 24 задачи</h2>
+  <div class="wbs-grid" aria-label="Иерархическая структура работ по пакетам">
+    <div>
+      <div class="wbs-part"><img src="../02-Рисунок-ИСР-АкваДом.png" alt="1. Анализ и проектирование, 6 задач"></div>
+      <div class="wbs-part"><img src="../02-Рисунок-ИСР-АкваДом.png" alt="2. Разработка, 3 задачи"></div>
+    </div>
+    <div>
+      <div class="wbs-part"><img src="../02-Рисунок-ИСР-АкваДом.png" alt="3. Интеграции, 3 задачи"></div>
+      <div class="wbs-part"><img src="../02-Рисунок-ИСР-АкваДом.png" alt="4. Испытания и приёмка, 4 задачи"></div>
+    </div>
+    <div>
+      <div class="wbs-part"><img src="../02-Рисунок-ИСР-АкваДом.png" alt="5. Публикация и обучение, 5 задач"></div>
+      <div class="wbs-part"><img src="../02-Рисунок-ИСР-АкваДом.png" alt="6. Запуск и закрытие, 3 задачи"></div>
+    </div>
+  </div>
+</section>
+
+<section data-label="Кейс 2   /   Содержание продукта">
+  <h2>Три интеграции для одного заказа</h2>
+  <div class="flow">
+    <svg width="800" height="415" fill="none" stroke="#124adb" stroke-width="4">
+      <path d="M230 208H718M650 208V94Q650 75 670 75H718M650 208V322Q650 341 670 341H718"/>
+      <g fill="#124adb"><circle cx="718" cy="75" r="6"/><circle cx="718" cy="208" r="6"/><circle cx="718" cy="341" r="6"/></g>
+    </svg>
+    <div class="endpoint">
+      <svg width="58" height="75" fill="none" stroke="currentColor" stroke-width="5"><rect x="7" y="3" width="44" height="68" rx="8"/><path d="M22 61h14"/></svg>
+      <b>iOS и Android</b>
+    </div>
+    <div class="endpoint dark">
+      <svg width="80" height="75" fill="none" stroke="currentColor" stroke-width="5"><rect x="4" y="7" width="72" height="26" rx="6"/><rect x="4" y="42" width="72" height="26" rx="6"/><path d="M14 20h9M14 55h9"/></svg>
+      <b>Сервер</b>
+    </div>
+    <div class="systems">
+      <div><b>Учётная система</b>Каталог, интервалы, заказы и статусы</div>
+      <div><b>Программа лояльности</b>Баланс, списание и начисление баллов</div>
+      <div><b>Платёжный шлюз банка</b>Номер заказа, сумма и статус платежа</div>
+    </div>
+  </div>
+  <p class="bound">За рамками проекта остаются веб-версия и правки кода систем заказчика.</p>
+</section>
+<section data-label="Кейс 3  /  Диаграмма Ганта">
+  <img class="gantt-plan" src="../03-Рисунок-Диаграмма-Ганта-АкваДом.png" alt="Календарный план всех 24 задач с 7 сентября 2026 года по 31 марта 2027 года">
+</section>
+
+<section data-label="Кейс 3  /  Сетевая диаграмма этапа запуска">
+  <h2>От приёмки до запуска</h2>
+  <svg class="pm-network" width="1296" height="560" viewBox="0 0 1296 560" role="img" aria-label="Зависимости задач с 4.4 и 5.1 до закрытия проекта">
+    <defs>
+      <marker id="pm-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 0 10Z" fill="#124adb"/></marker>
+    </defs>
+    <g class="branch">
+      <path d="M210 186H242V430 M210 372H242 M488 186H516 M516 117V273 M757 117H790V430H757 M757 273H790 M1058 186H1089V372H1058"/>
+      <path class="link" d="M242 186H273"/><path class="link" d="M242 430H273"/>
+      <path class="link" d="M516 117H544"/><path class="link" d="M516 273H544"/>
+      <path class="link" d="M790 186H823"/><path class="link" d="M790 372H823"/>
+      <path class="link" d="M1089 279H1119"/>
+    </g>
+    <g fill="#124adb"><circle cx="242" cy="372" r="6"/><circle cx="516" cy="186" r="6"/><circle cx="790" cy="273" r="6"/><circle cx="1089" cy="279" r="6"/></g>
+    <g fill="#eaf3ff">
+      <rect x="0" y="126" width="210" height="120" rx="14"/>
+      <rect x="0" y="312" width="210" height="120" rx="14"/>
+      <rect x="274" y="126" width="214" height="120" rx="14"/>
+      <rect x="545" y="57" width="212" height="120" rx="14"/>
+      <rect x="545" y="213" width="212" height="120" rx="14"/>
+      <rect x="274" y="370" width="483" height="120" rx="14"/>
+    </g>
+    <text x="105" y="31" class="when">К 18.12.2026</text>
+    <text x="381" y="31" class="when">19.12</text>
+    <text x="651" y="31" class="when">К 15.01.2027</text>
+    <text x="941" y="31" class="when">16.01 – 30.03</text>
+    <text x="1208" y="31" class="when">31.03</text>
+    <text x="105" y="160" class="code">4.4</text>
+    <text x="105" y="194">Приёмка<tspan x="105" dy="28">сборок</tspan></text>
+    <text x="105" y="346" class="code">5.1</text>
+    <text x="105" y="380">Инструкции<tspan x="105" dy="28">и материалы</tspan></text>
+    <text x="381" y="160" class="code">5.2</text>
+    <text x="381" y="194">Подача<tspan x="381" dy="28">на модерацию</tspan></text>
+    <text x="651" y="96" class="code">5.3</text>
+    <text x="651" y="139">App Store</text>
+    <text x="651" y="247" class="code">5.4</text>
+    <text x="651" y="281">Google Play<tspan x="651" dy="28">и RuStore</tspan></text>
+    <text x="515" y="412" class="code">5.5  ·  19.12 – 15.01</text>
+    <text x="515" y="454">Обучение и проверка операторов</text>
+    <g class="last" fill="#00847c">
+      <rect x="824" y="126" width="234" height="120" rx="14"/>
+      <rect x="824" y="312" width="234" height="120" rx="14"/>
+      <rect x="1120" y="205" width="176" height="148" rx="14" fill="#0a2142"/>
+      <text x="941" y="160" class="code">6.1</text>
+      <text x="941" y="194">Опытная<tspan x="941" dy="28">эксплуатация</tspan></text>
+      <text x="941" y="352" class="code">6.2</text>
+      <text x="941" y="394">Поддержка</text>
+      <text x="1208" y="243" class="code">6.3</text>
+      <text x="1208" y="277">Передача<tspan x="1208" dy="28">и закрытие</tspan></text>
+    </g>
+    <text x="648" y="547">Для запуска нужны публикации в трёх магазинах и успешная проверка всех операторов.</text>
+  </svg>
+</section>
+
+<section data-label="Кейс 1   /   Смета проекта">
+  <h2>Как распределены 10 млн рублей</h2>
+  <div class="cost">
+    <div class="pie">
+      <svg width="510" height="510" viewBox="0 0 200 200" fill="none" stroke-width="29">
+        <circle cx="100" cy="100" r="83" pathLength="100" stroke="#124adb" stroke-dasharray="54.6 45.4"/>
+        <circle cx="100" cy="100" r="83" pathLength="100" stroke="#00aa9c" stroke-dasharray="40.2 59.8" stroke-dashoffset="-54.6"/>
+        <circle cx="100" cy="100" r="83" pathLength="100" stroke="#ff7947" stroke-dasharray="5.2 94.8" stroke-dashoffset="-94.8"/>
+      </svg>
+      <div><b>10 млн ₽</b>включая резерв</div>
+    </div>
+    <dl>
+      <dt style="--color:#124adb">5,46 млн ₽<span>54,6 %</span></dt>
+      <dd>Оплата труда девяти специалистов<br>за 24 человеко-месяца</dd>
+      <dt style="--color:#00aa9c">4,02 млн ₽<span>40,2 %</span></dt>
+      <dd>Оборудование, материалы и услуги,<br>включая аренду стендов и рекламу</dd>
+      <dt style="--color:#ff7947">520 тыс. ₽<span>5,2 %</span></dt>
+      <dd>Резерв расходуется по письменному<br>решению спонсора</dd>
+    </dl>
+  </div>
+</section>
+
+<section data-label="Кейсы 1 и 3   /   Команда проекта">
+  <h2>Кто принимает решения</h2>
+  <div class="people">
+    <div><i>ИВ</i><div><b>Василенко И.</b><small>Заказчик · ООО «АкваДом»</small></div><p>Определяет требования, утверждает ТЗ и макеты, принимает результат.</p></div>
+    <div><i>АЛ</i><div><b>Лисенчук А.</b><small>Спонсор · ООО «Инвест-Старт»</small></div><p>Финансирует проект, контролирует расходы и разрешает использовать резерв.</p></div>
+    <div><i>ИА</i><div><b>Алешин И. К.</b><small>Руководитель проекта · ООО «Разработчик»</small></div><p>Распределяет задачи, следит за сроками, качеством и рисками.</p></div>
+    <div><i>АС</i><div><b>Снегирёв А. П.</b><small>Ведущий инженер · ООО «Разработчик»</small></div><p>Проектирует архитектуру, разрабатывает сервер и подключает три системы.</p></div>
+  </div>
+</section>
+<section data-label="Кейс 3  /  Матрица ответственности">
+  <h2>У каждой задачи один ответственный</h2>
+  <div class="mx-totals">
+    <div><b>15</b> задач под ответственностью руководителя</div>
+    <div><b>9</b> задач он курирует</div>
+  </div>
+  <table class="mx-roles">
+    <thead><tr><th>Задача</th><th>Руководитель<br>проекта</th><th>Ведущий<br>инженер</th><th>Тестировщик</th><th>Заказчик</th></tr></thead>
+    <tbody>
+      <tr><th><span>3.3</span> Подключение банка</th><td>Отвечает</td><td>Исполняет</td><td>—</td><td>—</td></tr>
+      <tr><th><span>4.3</span> Испытания</th><td>Отвечает</td><td>Помогает</td><td>Исполняет</td><td>—</td></tr>
+      <tr><th><span>4.4</span> Исправления и приёмка</th><td>Отвечает</td><td>Исполняет</td><td>Исполняет</td><td>Утверждает</td></tr>
+    </tbody>
+  </table>
+  <div class="mx-note">Фрагмент матрицы из 24 задач и 13 ролей</div>
+</section>
+<section class="dark ac-quality" data-label="Кейс 2  /  Критерии приёмки">
+  <h2>Как заказчик проверит результат</h2>
+  <div class="ac-metrics">
+    <div><b>100 %</b><strong>Сценарии приёмки</strong>Все сценарии пройдены на&nbsp;iOS и Android. Нет открытых критических и&nbsp;блокирующих дефектов.</div>
+    <div><b>≤ 2 с</b><strong>Ответ каталога</strong>Не менее 95 % запросов за&nbsp;15&nbsp;минут при 50 одновременных пользователях.</div>
+    <div><b>≥ 99,5 %</b><strong>Доступность сервера</strong>За 74 дня опытной эксплуатации допускается до&nbsp;532 сбоев на&nbsp;106&nbsp;560 проверок.</div>
+  </div>
+  <div class="ac-lock">
+    <svg viewBox="0 0 48 48" width="50" height="50" fill="none" stroke="currentColor" stroke-width="3"><rect x="8" y="20" width="32" height="24" rx="5"/><path d="M15 20V13a9 9 0 0 1 18 0v7M24 28v8"/></svg>
+    Клиент не может открыть или изменить чужой заказ.
+  </div>
+</section>
+<section data-label="Кейс 4  /  Реестр рисков">
+  <h2>Два критических риска из восьми</h2>
+  <div class="rk-scale">
+    <div><i></i><i></i><strong>2 критических</strong></div>
+    <div><i></i><i></i><i></i><i></i><i></i><strong>5 умеренных</strong></div>
+    <div><i></i><strong>1 незначительный</strong></div>
+  </div>
+  <div class="rk-item"><b>01</b><strong>Нет доступа к системам заказчика</strong><div>К 6 ноября проверяем документацию, доступы и тестовые данные. Запрашиваем недостающее у заказчика.</div></div>
+  <div class="rk-item"><b>02</b><strong>Нет прав на подачу сборок в магазины</strong><div>Проверяем права к 6 ноября. К 11 декабря загружаем тестовые сборки. 19 декабря снова проверяем доступ.</div></div>
+  <div class="rk-score">Оценка до принятия мер для № 1 и № 2 <strong>R = 0,5 × 0,4 = 0,20</strong><span>Критический риск при R ≥ 0,18</span></div>
+</section>
+<section data-label="Кейс 4  /  Диаграмма Ишикавы">
+  <h2>Что может сорвать приёмку проекта</h2>
+  <div class="rk-fish"><img src="../04-Рисунок-Диаграмма-Ишикавы-АкваДом.png" alt="Шесть групп причин возможного срыва приёмки. В скобках указаны номера рисков из реестра."></div>
+  <div class="mx-note">В скобках указаны номера рисков из реестра.</div>
+</section>
+<section data-label="Сильные стороны проекта">
+  <h2>Что делает запуск надёжнее</h2>
+  <div class="st-list">
+    <div>
+      <svg viewBox="0 0 120 100"><rect x="8" y="7" width="48" height="86" rx="9"/><rect x="67" y="7" width="45" height="86" rx="9"/><path d="M26 81h12m46 0h11"/><path class="st-accent" d="M37 33 22 48l15 15m46-30 15 15-15 15"/></svg>
+      <strong>Общая кодовая база</strong>Команда реализует один сценарий заказа для iOS и Android и проверяет его на обеих платформах.
+    </div>
+    <div>
+      <svg viewBox="0 0 120 100"><circle cx="49" cy="41" r="34"/><path d="M74 66l27 27"/><path class="st-accent" d="m32 40 12 12 21-23"/></svg>
+      <strong>Независимые испытания</strong>Внешние эксперты проверяют нагрузку и защиту данных. После исправлений команда повторяет проверки.
+    </div>
+    <div>
+      <svg viewBox="0 0 120 100"><path d="M60 6 99 21v23c0 20-14 37-39 50-25-13-39-30-39-50V21Z"/><path class="st-accent" d="M50 35v24m20-24v24"/></svg>
+      <strong>Контроль запуска</strong>Сервер блокирует реальные заказы и платежи до 16 января. Сначала команда включает поддержку и мониторинг.
+    </div>
+  </div>
+</section>
+
+<section class="blue end" data-label="Вывод   /   АкваДом">
+  <h2>Клиент сам<br><span>оформляет заказ</span></h2>
+  <p>В приложении можно выбрать доставку, списать баллы и оплатить заказ. Оператор получит его в учётной системе.</p>
+  <p>После 74 дней опытной эксплуатации передадим продукт заказчику по акту 31 марта 2027 года.</p>
+  <strong>Спасибо! Готовы ответить на вопросы.</strong>
+</section>
+<script>
+const slides = document.querySelectorAll('section');
+for (const [index, slide] of slides.entries()) {
+  if (slide.classList.contains('blue')) slide.prepend(document.querySelector('#art').content.cloneNode(true));
+  const topLine = document.createElement('header');
+  topLine.innerHTML = '<svg viewBox="0 0 44 58"><path d="M22 0C21 1 0 22 0 35a22 22 0 0 0 44 0C44 22 23 1 22 0M10 43V31L22 21L34 31V43H26V34H18V43Z" fill="currentColor" fill-rule="evenodd"/></svg>';
+  topLine.append(slide.dataset.label);
+  const number = document.createElement('span');
+  number.textContent = String(index+1).padStart(2,'0') + ' / ' + slides.length;
+  topLine.append(number);
+  slide.append(topLine);
+}
+</script>
+</body>
+</html>
