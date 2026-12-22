@@ -151,161 +151,150 @@ def arrow_dim(x1, x2, y, label, size=3.0):
     return "\n".join(body)
 
 
-HATCH = ('<defs><pattern id="h" width="1.6" height="1.6" '
-         'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-         '<line x1="0" y1="0" x2="0" y2="1.6" stroke="black" stroke-width="0.25"/>'
-         '</pattern></defs>')
+# Штриховка соседних деталей идёт в разные стороны.
+HATCH = "<defs>" + "".join(
+    f'<pattern id="{name}" width="1.6" height="1.6" patternUnits="userSpaceOnUse" '
+    f'patternTransform="rotate({angle})">{line(0, 0, 0, 1.6, 0.4)}</pattern>'
+    for name, angle in (("h", 45), ("g", -45))
+) + "</defs>"
 
-K = 3.0          # масштаб 3:1
-# профиль вала: (x от, x до, диаметр), мм
-SHAFT = [(0, 6, 3.6), (6, 22, 4.0), (22, 38, 4.5), (38, 46, 4.0)]
+# Координаты вала в миллиметрах от его левого торца. М 3:1.
+K = 3
+L, L1, L2, L3 = 46, 6, 22, 38
+B, D = 5, 13                     # УМП, табл. 2.7
+LEFT = L2 - 1 - B                # втулка выступает на 1 мм
+RIGHT = L - B
+# Для поверхностей без заданного диаметра сохраняю пропорции схемы А.
+R_COLLAR = 3.6
+SHAFT = [(0, L1, 1.8), (L1, L2, 2), (L2, L3, 2.25),
+         (L3, RIGHT, R_COLLAR), (RIGHT, L, 2)]
 
 
-def shaft_outline(x0, yc, k=K):
-    parts = []
-    for a, b, d in SHAFT:
-        r = d / 2 * k
-        parts.append(rect(x0 + a * k, yc - r, (b - a) * k, 2 * r, 0.45))
-    # шпоночные пазы: на хвостовике и под ступицей колеса
-    parts.append(rect(x0 + 1 * k, yc - 0.5 * k, 4 * k, 1.0 * k, 0.25))
-    parts.append(rect(x0 + 28.5 * k, yc - 0.5 * k, 8 * k, 1.0 * k, 0.25))
-    parts.append(line(x0 - 4, yc, x0 + 46 * k + 4, yc, 0.2, "4 1 1 1"))
+def x(a):
+    return 14 + K * a
+
+
+def shaft_outline(yc):
+    parts = [rect(x(a), yc - r*K, (b - a)*K, 2*r*K, 0.45) for a, b, r in SHAFT]
+    # Шпоночные пазы со скруглёнными концами.
+    for a, b in ((1, 5), (28.5, 36.5)):
+        parts.append(f'<rect x="{x(a)}" y="{yc-1.5}" width="{(b-a)*K}" height="3" '
+                     'rx="1.5" fill="none" stroke="black" stroke-width="0.25"/>')
+    parts.append(line(x(0)-4, yc, x(L)+4, yc, 0.2, "5 1 1 1"))
     return parts
 
 
-def bearing(x0, yc, a, b, k=K, d=4.0, dd=13.0):
-    """Упрощённое изображение подшипника: прямоугольник с диагоналями."""
-    out = []
-    for sgn in (-1, 1):
-        y1 = yc + sgn * d / 2 * k
-        y2 = yc + sgn * dd / 2 * k
-        top, bot = min(y1, y2), max(y1, y2)
-        out.append(rect(x0 + a * k, top, (b - a) * k, bot - top, 0.45))
-        out.append(line(x0 + a * k, top, x0 + b * k, bot, 0.3))
-        out.append(line(x0 + a * k, bot, x0 + b * k, top, 0.3))
-    return out
+def arrow_tip(px, py, angle):
+    """Угол отсчитываю по часовой стрелке от направления вправо."""
+    return f'<path transform="translate({px} {py}) rotate({angle})" d="M0,0 L-1.8,-0.5 V0.5 Z"/>'
 
 
-def hatched_ring(x0, yc, a, b, r_in, r_out, k=K):
-    out = []
-    for sgn in (-1, 1):
-        y1, y2 = yc + sgn * r_in * k, yc + sgn * r_out * k
-        top, bot = min(y1, y2), max(y1, y2)
-        out.append(rect(x0 + a * k, top, (b - a) * k, bot - top, 0.45, "url(#h)"))
-    return out
-
-
-def leader(x, y_from, y_to, label):
-    return "\n".join([line(x, y_from, x, y_to, 0.25),
-                      text(x, y_to - 1.0, label, 3.6)])
-
-
-def rough_sign(x, y, label, size=3.0):
-    """Знак шероховатости √ с полкой; (x, y) - вершина знака."""
-    return "\n".join([
-        f'<path d="M{x - 1.6},{y - 2.6} L{x},{y} L{x + 3},{y - 5.2} L{x + 13},{y - 5.2}" '
-        f'fill="none" stroke="black" stroke-width="0.25"/>',
-        text(x + 3.4, y - 5.9, label, size, "start")])
-
-
-def dia_dim(x, yc, d, y_text, main, up=None, low=None, k=K):
-    """Диаметр: размерная линия со стрелками, выноска вверх и надпись.
-    Отклонения up/low пишутся друг над другом в скобках."""
-    r = d / 2 * k
-    a = 1.2
-    out = [line(x, yc - r, x, y_text + 1.2, 0.25),
-           f'<path d="M{x},{yc - r} l-0.45,{-a} h0.9 z" fill="black"/>',
-           line(x, yc - r, x, yc + r, 0.25),
-           f'<path d="M{x},{yc + r} l-0.45,{a} h0.9 z" fill="black"/>']
-    if up is None:
-        out.append(text(x, y_text, main, 3.6))
-        return out
-    w = 0.55 * 2.6 * max(len(up), len(low))
-    left = x - (0.55 * 3.6 * len(main) + w) / 2
-    tx = left + 0.55 * 3.6 * len(main)
-    out += [text(tx, y_text, main + "(", 3.6, "end"),
-            text(tx + 0.2, y_text - 1.6, up, 2.6, "start"),
-            text(tx + 0.2, y_text + 1.2, low, 2.6, "start"),
-            text(tx + 0.4 + w, y_text, ")", 3.6, "start")]
-    return out
+def diameter(px, yc, d, shelf, left, right, label):
+    """Диаметральный размер со стрелками и полкой над деталью."""
+    r = d * K / 2
+    return [line(px, yc-r, px, yc+r, 0.25),
+            arrow_tip(px, yc-r, -90), arrow_tip(px, yc+r, 90),
+            line(px, yc-r, px, shelf, 0.25), line(left, shelf, right, shelf, 0.25),
+            text((left+right)/2, shelf-1.4, label)]
 
 
 def draw_unit():
-    x0, yc = 12, 52
-    body = [HATCH]
-    body += shaft_outline(x0, yc)
-    body += bearing(x0, yc, 17, 22)
-    body += bearing(x0, yc, 38, 43)
-    body += hatched_ring(x0, yc, 22, 27, 2.25, 3.6)          # распорная втулка
-    body += hatched_ring(x0, yc, 27, 38, 2.25, 4.2)          # ступица колеса
-    body += hatched_ring(x0, yc, 33, 38, 4.2, 10.0)          # венец колеса
-    # обозначения посадок (выноски вверх)
-    labels = [(3, "∅3,6h6"), (12, "∅4js8"), (19.5, "∅4 L5/js5"),
-              (24.5, "∅4,5 E9/m5"), (30, "∅4,5 H6/m5"), (40.5, "∅4 L5/js5")]
-    tops = [20, 20, 12, 20, 6, 12]
-    for (x, s), ty in zip(labels, tops):
-        body.append(leader(x0 + x * K, yc - 2.5, ty + 2, s))
-    body.append(line(x0, yc + 7, x0, yc + 36, 0.2))
-    body.append(line(x0 + 46 * K, yc + 7, x0 + 46 * K, yc + 36, 0.2))
-    body.append(arrow_dim(x0, x0 + 46 * K, yc + 34, "46"))
-    body.append(text(x0 + 46 * K - 2, yc + 44, "М 3:1", 3.6, "end"))
-    return svg(165, 100, "\n".join(body))
+    yc = 43
+    body = [HATCH, *shaft_outline(yc)]
+    for sign_y in (-1, 1):
+        for a in (LEFT, RIGHT):
+            top, bot = sorted((yc + sign_y*2*K, yc + sign_y*D*K/2))
+            body.extend([rect(x(a), top, B*K, bot-top, 0.45),
+                         line(x(a), top, x(a+B), bot),
+                         line(x(a), bot, x(a+B), top)])
+        # Втулка начинается на 1 мм левее уступа. За колесом оставляю буртик.
+        top, bot = sorted((yc + sign_y*2.25*K, yc + sign_y*R_COLLAR*K))
+        body.append(rect(x(LEFT+B), top, x(27)-x(LEFT+B), bot-top, 0.45, "url(#h)"))
+        points = [(27, 2.25), (27, 4.2), (33, 4.2), (33, 10), (L3, 10), (L3, 2.25)]
+        shape = " ".join(f"{x(a)},{yc + sign_y*r*K}" for a, r in points)
+        body.append(f'<polygon points="{shape}" stroke="black" stroke-width="0.45" fill="url(#g)"/>')
+        # На венце показываю линию впадин и делительную окружность.
+        for r, dash in ((9, "5 1 1 1"), (8, None)):
+            yy = yc + sign_y*r*K
+            body.append(line(x(33)-1, yy, x(L3)+1, yy, 0.2, dash))
+    for pos, d, height, start, end, label in [
+        (3, 3.6, 18, 12, 30, "∅3,6h6"),
+        (10, 4, 18, 35, 53, "∅4js8"),
+        (18.5, 4, 9, 57, 82, "∅4 L5-js5"),
+        (24.5, 4.5, 18, 74, 101, "∅4,5 E9-m5"),
+        (30, 4.5, 9, 91, 118, "∅4,5 H6-m5"),
+        (43.5, 4, 9, 132, 157, "∅4 L5-js5"),
+    ]:
+        body.extend(diameter(x(pos), yc, d, height, start, end, label))
+    body += [line(x(0), yc+5.4, x(0), 83, 0.2),
+             line(x(L), yc+19.5, x(L), 83, 0.2), arrow_dim(x(0), x(L), 81, "46")]
+    return svg(165, 85, "\n".join(body))
+
+
+def rough_sign(px, py, ra):
+    """Вершина знака лежит на образующей или на линии-выноске торца."""
+    label = f"Ra {ra:g}".replace(".", ",")
+    return [f'<path d="M{px-1.3},{py-2.6} L{px},{py} l2.8,-5.2 h8.5" '
+            'fill="none" stroke="black" stroke-width="0.25"/>',
+            text(px+2.9, py-5.9, label, 2.6, "start")]
 
 
 def draw_shaft(t0, rough):
-    x0, yc = 12, 60
-    body = [HATCH]
-    body += shaft_outline(x0, yc)
-    k = K
-    body.append(line(x0 + 17 * k, yc - 2 * k, x0 + 17 * k, yc + 2 * k, 0.2))
-    # диаметры
-    body += dia_dim(x0 + 3 * k, yc, 3.6, 34, "∅3,6h6", "0", "−0,008")
-    body += dia_dim(x0 + 12 * k, yc, 4.0, 42, "∅4js8(±0,009)")
-    body += dia_dim(x0 + 19.5 * k, yc, 4.0, 30, "∅4js5(±0,0025)")
-    body += dia_dim(x0 + 30 * k, yc, 4.5, 34, "∅4,5m5", "+0,009", "+0,004")
-    body += dia_dim(x0 + 42 * k, yc, 4.0, 30, "∅4js5(±0,0025)")
-    # допуск круглости на цапфах под подшипники
-    for x in (19.5, 42):
-        bx, by = x0 + x * k - 9, 17
-        body.append(rect(bx, by, 6, 5, 0.3))
-        body.append(f'<circle cx="{bx + 3}" cy="{by + 2.5}" r="1.6" fill="none" '
-                    f'stroke="black" stroke-width="0.3"/>')
-        body.append(rect(bx + 6, by, 12, 5, 0.3))
-        body.append(text(bx + 12, by + 3.7, f"{t0 / 1000:.4f}".replace(".", ","), 2.8))
-        body.append(line(bx + 9, by + 5, bx + 9, 25, 0.2))
-    # шероховатость на образующих
-    ra = [(0.8, rough["d1"][1]), (9, rough["d2"][1]), (17.1, rough["d3"][1]),
-          (26, rough["m5"][1]), (43.2, rough["d3"][1])]
-    for x, v in ra:
-        cx = x0 + x * k
-        yb = yc + 2.25 * k + 1.0
-        body.append(f'<path d="M{cx - 2},{yb + 3} L{cx},{yb} L{cx + 1.2},{yb + 2} '
-                    f'L{cx + 10},{yb + 2}" fill="none" stroke="black" stroke-width="0.25"/>')
-        body.append(text(cx + 1.6, yb + 1.6, f"Ra {v:g}".replace(".", ","), 3.0, "start"))
-    # торцы, в которые упираются подшипники: Ra вдвое больше, чем на цапфе
-    ra_end = f"Ra {2 * rough['d3'][1]:g}".replace(".", ",")
-    for x, dx in ((22, -15), (38, 3)):
-        fx, fy = x0 + x * k, yc - 2.25 * k
-        body.append(line(fx, fy + 1.5, fx + dx + 1.6, fy - 3.5, 0.2))
-        body.append(rough_sign(fx + dx + 1.6, fy - 3.5, ra_end, 2.8))
-    # осевые размеры (свободные, 12-й квалитет)
-    dims = [(6, "6±0,06", 20), (22, "22±0,105", 28), (38, "38±0,125", 36),
-            (46, "46<tspan baseline-shift=\"sub\" font-size=\"2.6\">−0,25</tspan>", 44)]
-    body.append(line(x0, yc + 6, x0, yc + 46, 0.2))
-    for x, s, dy in dims:
-        body.append(line(x0 + x * k, yc + 6, x0 + x * k, yc + dy + 2, 0.2))
-        body.append(arrow_dim(x0, x0 + x * k, yc + dy, s))
-    body.append(rough_sign(136, 11, "Ra 5", 3.2))
-    body.append(text(160, 9, "(√)", 3.2, "end"))
-    body.append(text(x0 + 46 * k - 2, yc + 54, "М 3:1", 3.6, "end"))
-    return svg(165, 120, "\n".join(body))
+    yc = 48
+    body = shaft_outline(yc)
+    # Границы цапф на участке постоянного диаметра.
+    for a in (LEFT, LEFT+B):
+        body.append(line(x(a), yc-6, x(a), yc+6, 0.25))
+    for px, d, start, end, label in [
+        (30, 3.6, 4, 31, '∅3,6h6(<tspan dy="1.1" font-size="2.8">−0,008</tspan><tspan dy="-1.1">)</tspan>'),
+        (58, 4, 35, 59, "∅4js8(±0,009)"),
+        (76, 4, 63, 89, "∅4js5(±0,0025)"),
+        (108, 4.5, 94, 122, ""),
+        (151, 4, 129, 157, "∅4js5(±0,0025)"),
+    ]:
+        body.extend(diameter(px, yc, d, 20, start, end, label))
+    body.extend([text(109, 18.6, "∅4,5m5(", 3.6, "end"),
+                 text(109.2, 16.8, "+0,009", 2.7, "start"),
+                 text(109.2, 19.5, "+0,004", 2.7, "start"),
+                 text(118, 18.6, ")")])
+    # Рамки круглости с отдельными выносками к поверхности, без связи с осью.
+    for a in (LEFT, RIGHT):
+        mid = x(a + B/2)
+        body += [line(mid, yc+6, mid, 65, 0.25), arrow_tip(mid, yc+6, -90),
+                 rect(mid-7, 65, 5, 5, 0.3), rect(mid-2, 65, 9, 5, 0.3),
+                 f'<circle cx="{mid-4.5}" cy="67.5" r="1.5" fill="none" stroke="black" stroke-width="0.3"/>',
+                 text(mid+2.5, 68.5, f"{t0 / 1000:.4f}".replace(".", ","), 2.7)]
+    for px, r, name in [(16, 1.8, "d1"), (37, 2, "d2"), (63.6, 2, "d3"),
+                        (89, 2.25, "m5"), (138.6, 2, "d3")]:
+        body.extend(rough_sign(px, yc-r*K, rough[name][1]))
+    # Торцы буртика. Слева упирается колесо, справа внутреннее кольцо.
+    for a, side, name in [(L3, -1, "m5"), (RIGHT, 1, "d3")]:
+        px = x(a)
+        body += [line(px, yc-R_COLLAR*K, px, 30, 0.2),
+                 line(px, 32, px+side*13, 32, 0.25),
+                 arrow_tip(px, 32, 0 if side < 0 else 180)]
+        body.extend(rough_sign(px-13 if side < 0 else px+1.9, 32, 2*rough[name][1]))
+    # Размеры со звёздочкой — справочные, для положения подшипников.
+    for a, r, last in [(0, 1.8, 111), (L1, 2, 77), (LEFT, 2, 86), (LEFT+B, 2, 86),
+                       (L2, 2.25, 95), (L3, R_COLLAR, 103), (RIGHT, R_COLLAR, 86),
+                       (L, 2, 111)]:
+        body.append(line(x(a), yc+r*K, x(a), last+2, 0.2))
+    for a, b, level, label in [(0, L1, 77, "6±0,06"), (0, LEFT, 86, "16*"),
+                               (LEFT, LEFT+B, 86, "5*"), (L3, RIGHT, 86, "3*"),
+                               (RIGHT, L, 86, "5*"), (0, L2, 95, "22±0,105"),
+                               (0, L3, 103, "38±0,125"),
+                               (0, L, 111, '46<tspan baseline-shift="sub" font-size="2.9">−0,25</tspan>')]:
+        body.append(arrow_dim(x(a), x(b), level, label))
+    body.extend(rough_sign(141, 9, 5))
+    body.append(text(159, 7, "(√)", 3.8))
+    return svg(165, 115, "\n".join(body))
 
 
 def draw_fields(f, title, hole_lbl, shaft_lbl):
     """Схема полей допусков, общий масштаб 1 мкм = 1 мм."""
     lo = min(f["EI"], f["ei"], 0) - 6
     hi = max(f["ES"], f["es"], 0) + 6
-    h = hi - lo + 14
+    h = hi - lo + 9
     width = 90
     y0 = 7 + hi                   # нулевая линия
     y = lambda v: y0 - v
@@ -315,12 +304,14 @@ def draw_fields(f, title, hole_lbl, shaft_lbl):
     hx, sx, bw = 30, 56, 16
     body.append(rect(hx, y(f["ES"]), bw, f["ES"] - f["EI"], 0.5, "url(#h)"))
     body.append(rect(sx, y(f["es"]), bw, f["es"] - f["ei"], 0.5))
-    body.append(text(hx + bw / 2, y(f["ES"]) - 1.5, hole_lbl, 3.2, italic=True))
-    body.append(text(sx + bw / 2, y(f["es"]) - 1.5, shaft_lbl, 3.2, italic=True))
+    body.append(text(hx + bw / 2, y(f["ES"]) - 1.5, hole_lbl, 3.7, italic=True))
+    body.append(text(sx + bw / 2, y(f["es"]) - 1.5, shaft_lbl, 3.7, italic=True))
     for v, x in ((f["ES"], hx - 1), (f["EI"], hx - 1)):
-        body.append(text(x, y(v) + 1.2, sign(v), 2.8, "end"))
+        if v != 0:
+            body.append(text(x, y(v) + 1.2, sign(v), 3.4, "end"))
     for v, x in ((f["es"], sx + bw + 1), (f["ei"], sx + bw + 1)):
-        body.append(text(x, y(v) + 1.2, sign(v), 2.8, "start"))
+        if v != 0:
+            body.append(text(x, y(v) + 1.2, sign(v), 3.4, "start"))
     body.append(text(width / 2, h - 1, title, 3.0))
     return svg(width, h, HATCH + "\n" + "\n".join(body))
 
@@ -328,16 +319,17 @@ def draw_fields(f, title, hole_lbl, shaft_lbl):
 def draw_shaft_fields():
     """Поля допусков точных размеров вала d1 и d2 (тот же масштаб)."""
     hi, lo = 14, -14
-    h = hi - lo + 14
+    h = hi - lo + 9
     y0 = 7 + hi
     y = lambda v: y0 - v
     body = [line(10, y0, 86, y0, 0.4), text(6, y0 - 1.5, "+", 3.4),
             text(6, y0 + 3.5, "−", 3.4), text(9, y0 + 1.2, "0", 3.2, "end")]
     for x, top, bot, lbl in ((26, 0, -8, "h6"), (56, 9, -9, "js8")):
         body.append(rect(x, y(top), 16, top - bot, 0.5))
-        body.append(text(x + 8, y(top) - 1.5, lbl, 3.2, italic=True))
-        body.append(text(x + 17, y(top) + 1.2, sign(top), 2.8, "start"))
-        body.append(text(x + 17, y(bot) + 1.2, sign(bot), 2.8, "start"))
+        body.append(text(x + 8, y(top) - 1.5, lbl, 3.7, italic=True))
+        if top != 0:
+            body.append(text(x + 17, y(top) + 1.2, sign(top), 3.4, "start"))
+        body.append(text(x + 17, y(bot) + 1.2, sign(bot), 3.4, "start"))
     body.append(text(48, h - 1, "∅3,6h6 и ∅4js8, мкм", 3.0))
     return svg(90, h, "\n".join(body))
 

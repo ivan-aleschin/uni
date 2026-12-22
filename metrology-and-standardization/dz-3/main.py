@@ -20,7 +20,7 @@ LINKS = [
     ("A4", 100, -1, 1 / 9),
     ("A5", 120, -1, 1 / 3),
 ]
-T_D, C_D = 0.1, 0.05          # допуск и середина поля замыкающего звена
+T_D, DELTA_0 = 0.1, 0.05          # допуск и середина поля замыкающего звена
 T_RISK = 2.0                  # P = 4,5 %
 
 
@@ -36,7 +36,7 @@ def deviations(tol, c0):
     for (name, _, _, _), t, c in zip(LINKS, tol, c0, strict=True):
         b, h = c + t / 2, c - t / 2
         limits.append((h, b))
-        print(f"    {name}: T = {t:.4f}, C = {c:+.4f}, ΔВ = {b:+.4f}, ΔН = {h:+.4f}")
+        print(f"    {name}: T = {t:.4f}, Δ₀ = {c:+.4f}, ΔВ = {b:+.4f}, ΔН = {h:+.4f}")
     return limits
 
 
@@ -55,11 +55,11 @@ def solve(tol, title):
     # середины: A1 охватываемый (−T/2), A2, A3, A4 - прочие (0), A5 - из (3.2)
     c0 = [-tol[0] / 2, 0.0, 0.0, 0.0]
     rest = sum(xi * c for (_, _, xi, _), c in zip(LINKS, c0))
-    c5 = (C_D - rest) / LINKS[4][2]
+    c5 = (DELTA_0 - rest) / LINKS[4][2]
     c0.append(c5)
-    print(f"    C5 = ({C_D} − ({rest:+.4f})) / (−1) = {c5:+.4f}")
+    print(f"    Δ₀₅ = ({DELTA_0} − ({rest:+.4f})) / (−1) = {c5:+.4f}")
     assert all(ra40(t) == t for t in tol)
-    assert math.isclose(sum(row[2] * c for row, c in zip(LINKS, c0)), C_D)
+    assert math.isclose(sum(row[2] * c for row, c in zip(LINKS, c0)), DELTA_0)
     return deviations(tol, c0)
 
 
@@ -67,25 +67,25 @@ def main():
     assert math.isclose(nominal(), 50 * (math.sqrt(3) - 1))
     s_xi = sum(abs(xi) for _, _, xi, _ in LINKS)
     t_avg = T_D / s_xi
-    print(f"max-min: Σ|ξ| = {s_xi:.3f}, Tср = {t_avg:.5f}")
+    print(f"максимум-минимум: Σ|ξ| = {s_xi:.3f}, Tср = {t_avg:.5f}")
     tol = [0.025, 0.016, 0.020, 0.020]
     t5 = T_D - sum(abs(xi) * t for (_, _, xi, _), t in zip(LINKS, tol))
     tol.append(ra40(t5))
     print(f"    T5 из (3.6) = {t5:.5f} -> {tol[-1]}")
     t_sum = sum(abs(xi) * t for (_, _, xi, _), t in zip(LINKS, tol))
-    print(f"    проверка TΔ = {t_sum:.5f}")
-    limits = solve(tol, "  отклонения (max-min):")
+    print(f"    проверка Tрасч = {t_sum:.5f}")
+    limits = solve(tol, "  отклонения (максимум-минимум):")
     # Независимая проверка на всех 32 сочетаниях отклонений пяти звеньев.
     values = [d1 + d2 + math.cos(ALPHA) * d3 - d4 - d5
               for d1, d2, d3, d4, d5 in product(*limits)]
     lo, up = min(values), max(values)
     assert 0 <= lo < up <= T_D
-    assert math.isclose(up - lo, t_sum) and math.isclose((lo + up) / 2, C_D)
+    assert math.isclose(up - lo, t_sum) and math.isclose((lo + up) / 2, DELTA_0)
     print(f"    границы ({len(values)} сочетания): {lo:+.5f} ... {up:+.5f}")
 
     s_l = sum(xi ** 2 * lam for _, _, xi, lam in LINKS)
     t_avg = T_D / (T_RISK * math.sqrt(s_l))
-    print(f"вероятн.: Σξ²λ² = {s_l:.5f}, Tср = {t_avg:.5f}")
+    print(f"теоретико-вероятностный метод: Σξ²(λ′)² = {s_l:.5f}, Tср = {t_avg:.5f}")
     tol = [0.06, 0.04, 0.05, 0.05]
     part = sum(xi ** 2 * lam * t ** 2 for (_, _, xi, lam), t in zip(LINKS, tol))
     t5 = math.sqrt(((T_D / T_RISK) ** 2 - part) / LINKS[4][3])
@@ -97,10 +97,13 @@ def main():
     t1, t2, t3, t4, t5 = tol
     variance = (t1**2 + t2**2) / 24 + (0.75 * t3**2 + t4**2) / 36 + t5**2 / 12
     assert math.isclose(check, 2 * T_RISK * math.sqrt(variance))
+    # Для проверки беру более строгую границу из указанных в § 3.5 УМП (5–10 %).
     assert 0.95 * T_D <= check <= T_D
-    print(f"    проверка TΔ = {check:.5f} ({(T_D - check) / T_D * 100:.2f} % меньше)")
-    solve(tol, "  отклонения (вероятн.):")
-    print(f"    границы замыкающего звена: {C_D - check / 2:+.5f} ... {C_D + check / 2:+.5f}")
+    print(f"    проверка Tрасч = {check:.5f} ({(T_D - check) / T_D * 100:.2f} % меньше)")
+    solve(tol, "  отклонения (теоретико-вероятностный метод):")
+    lo, up = DELTA_0 - check / 2, DELTA_0 + check / 2
+    assert 0 <= lo < up <= T_D
+    print(f"    границы замыкающего звена: {lo:+.5f} ... {up:+.5f}")
 
 
 if __name__ == "__main__":
