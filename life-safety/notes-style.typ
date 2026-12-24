@@ -3,6 +3,29 @@
 #let accent = rgb("006957")
 #let pale = rgb("e7f4ef")
 #let rule = rgb("9cabb7")
+// Одинаковые номера и текстовые метки во всех восьми конспектах.
+#let sections = ("Вводная часть", "Краткая теория", "Инструкция", "Ход работы", "Вывод", "Контрольные вопросы")
+#let use-label(n, sample) = if sample { "Учебный пример" } else if n == 3 { "Для себя" } else if n == 6 { "К защите" } else { "В тетрадь" }
+#let theme(n, sample) = if sample { (rgb("8b4910"),rgb("fff2db")) } else if n == 3 { (rgb("245591"),rgb("eaf2ff")) } else if n == 6 { (rgb("604285"),rgb("f2eef9")) } else { (accent,pale) }
+#let section(n, sample:false) = {
+  let name = sections.at(n - 1)
+  let (fg,bg) = theme(n,sample)
+  // Контур документа содержит те же заголовки, что и печатная версия.
+  show heading.where(level:1): it => block(width:100%, above:5.5mm, below:3mm, sticky:true,
+    fill:bg, inset:(right:3.2mm), grid(columns:(11mm,1fr,auto),gutter:3mm,align:left+horizon,
+      block(width:11mm,height:10.5mm,fill:fg,align(center+horizon,text(size:13pt,fill:white,weight:"bold",str(n)))),
+      text(size:14pt,weight:"bold",fill:ink,name),
+      text(size:9.3pt,weight:"bold",fill:fg,upper(use-label(n,sample)))))
+  heading(level:1, [#n. #name])
+}
+#let continued(n,sample:false) = {
+  let (fg,bg) = theme(n,sample)
+  block(width:100%, above:3mm, below:2.5mm, sticky:true, inset:(x:3mm,y:1.55mm), fill:bg,
+    text(fill:fg,weight:"bold",size:9.5pt)[#n. #sections.at(n - 1) · продолжение #h(1fr) #upper(use-label(n,sample))])
+}
+#let aside(body) = block(width:100%, above:3mm, below:3mm, inset:(x:3mm,y:2.4mm),fill:rgb("eff5fd"),stroke:(left:1.7pt+rgb("245591")),[
+  #text(size:9pt,weight:"bold",fill:rgb("245591"))[ДЛЯ СЕБЯ] #h(1mm) #body
+])
 #let prep(num: 0, title: "", body) = {
   set document(title: "БЖД • ЛР № " + str(num) + " • " + title, author: "БЖД")
   set page(paper: "a4", margin: (x: 16mm, top: 19mm, bottom: 17mm),
@@ -17,10 +40,10 @@
   set par(leading: 0.53em, spacing: 0.77em)
   set enum(indent: 0pt, body-indent: 0.55em, spacing: 0.53em)
   set list(spacing: 0.53em)
-  show heading.where(level:1): it => block(above: 4mm, below: 2mm, text(fill: accent, size: 14pt, weight: "bold", it.body))
-  show heading.where(level:2): it => block(above: 3mm, below: 1.7mm, text(fill: ink,size: 11.5pt, weight: "bold", it.body))
+  show heading.where(level:1): it => block(sticky:true, above: 4mm, below: 2mm, text(fill: accent, size: 14pt, weight: "bold", it.body))
+  show heading.where(level:2): it => block(sticky:true, above: 4mm, below: 2.2mm, text(fill: ink,size: 11.5pt, weight: "bold", it.body))
   show math.equation.where(block:true): set block(above:0.6em,below:0.6em)
-  block(above:0pt,below:3mm,text(size:19pt,weight:"bold",title))
+  block(above:0pt,below:4mm,text(size:18pt,weight:"bold",title))
   body
 }
 #let tip(body) = block(width: 100%, inset: 3mm, fill: pale, stroke: (left: 2pt+accent),body)
